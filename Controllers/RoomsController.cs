@@ -8,24 +8,7 @@ namespace zad5.Controllers
     [ApiController]
     public class RoomsController : ControllerBase
     {
-        private static List<Room> rooms = new List<Room>
-        {
-            new Room
-            {
-                Id = 1, Name = "Lab 204", BuildingCode = "B", Capacity = 20, Floor = 3, HasProjector = true,
-                IsActive = true
-            },
-            new Room
-            {
-                Id = 2, Name = "Lab 205", BuildingCode = "B", Capacity = 18, Floor = 2, HasProjector = true,
-                IsActive = false
-            },
-            new Room
-            {
-                Id = 3, Name = "Lab 206", BuildingCode = "A", Capacity = 16, Floor = 1, HasProjector = false,
-                IsActive = true
-            }
-        };
+        private List<Room> rooms = StaticLists.rooms;
         
         [HttpGet]
         public IActionResult Get()
@@ -60,6 +43,36 @@ namespace zad5.Controllers
 
             rooms.Add(created);
             return CreatedAtAction(nameof(GetById), new { id = room.Id }, room);
+        }
+        
+        [HttpDelete("{id:int}")]
+        public IActionResult Delete(int id)
+        {
+            var room = rooms.Find(x => x.Id == id);
+            if (room == null)
+            {
+                return NotFound();
+            }
+            rooms.Remove(room);
+            
+            return NoContent();
+        }
+
+        [HttpPut("{id:int}")]
+        public IActionResult Update(int id, Room room)
+        {
+            var exist = rooms.FirstOrDefault(x => x.Id == id);
+            if (exist == null) return NotFound();
+            
+            exist.Id = room.Id;
+            exist.Name = room.Name;
+            exist.IsActive = room.IsActive;
+            exist.BuildingCode = room.BuildingCode;
+            exist.Capacity = room.Capacity;
+            exist.Floor = room.Floor;
+            exist.HasProjector = room.HasProjector;
+            
+            return NoContent();
         }
     }
 }
